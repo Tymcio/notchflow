@@ -2,7 +2,7 @@
 
 All notable changes to NotchFlow are documented here. Version numbers follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.50] - 2026-12-19
 
 ### Security
 
