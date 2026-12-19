@@ -167,36 +167,10 @@ struct AgentsTabView: View {
             }
 
             if let permission = session.permission {
-                Text(shortDetail(permission.summary.isEmpty ? permission.toolName : permission.summary))
-                    .font(.caption)
-                    .foregroundStyle(IslandStyle.primaryText.opacity(0.9))
-                    .lineLimit(2)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 6)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(Color.orange.opacity(0.12))
-                    )
-
-                HStack(spacing: 8) {
-                    AgentsIslandButton(
-                        title: loc("Deny"),
-                        systemImage: "xmark",
-                        style: .destructive,
-                        expands: true
-                    ) {
-                        appState.agentSessionManager.decidePermission(id: permission.id, decision: .deny)
-                    }
-                    AgentsIslandButton(
-                        title: loc("Allow"),
-                        systemImage: "checkmark",
-                        style: .success,
-                        expands: true
-                    ) {
-                        appState.agentSessionManager.decidePermission(id: permission.id, decision: .allow)
-                    }
+                AgentPermissionPrompt(permission: permission) { decision in
+                    appState.agentSessionManager.decidePermission(id: permission.id, decision: decision)
                 }
+                .id(permission.id)
             } else if let question = session.question {
                 Text(question.prompt)
                     .font(.caption)
@@ -206,7 +180,7 @@ struct AgentsTabView: View {
                     appState.agentSessionManager.answerQuestion(id: question.id, optionID: optionID)
                 }
             } else if !session.detail.isEmpty {
-                Text(shortDetail(session.detail))
+                Text(AgentPromptText.status(session.detail))
                     .font(.caption2)
                     .foregroundStyle(IslandStyle.secondaryText)
                     .lineLimit(2)
@@ -232,21 +206,92 @@ struct AgentsTabView: View {
         case .error: loc("Error")
         }
     }
+}
 
-    /// Avoid dumping full absolute paths into the compact island card.
-    private func shortDetail(_ text: String) -> String {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let colon = trimmed.firstIndex(of: ":") {
-            let tool = trimmed[..<colon].trimmingCharacters(in: .whitespaces)
-            let rest = trimmed[trimmed.index(after: colon)...].trimmingCharacters(in: .whitespaces)
-            if rest.hasPrefix("/") {
-                return "\(tool): \(URL(fileURLWithPath: String(rest)).lastPathComponent)"
+// MARK: - Permission prompt
+
+/// The whole command with Deny / Allow. A long command scrolls, and Allow stays off until its
+/// end has been on screen, so nothing is approved unseen.
+private struct AgentPermissionPrompt: View {
+    let permission: AgentPermissionRequest
+    let onDecide: (AgentPermissionDecision) -> Void
+
+    @State private var textHeight: CGFloat = 0
+    @State private var hasSeenEnd = false
+
+    private static let maxTextHeight: CGFloat = 150
+    private static let scrollSpace = "agent-permission-text"
+
+    private var overflows: Bool { textHeight > Self.maxTextHeight }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: permission.toolName)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(IslandStyle.secondaryText)
+                ScrollView(.vertical, showsIndicators: overflows) {
+                    Text(verbatim: AgentPromptText.full(permission))
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(IslandStyle.primaryText.opacity(0.95))
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background {
+                            GeometryReader { proxy in
+                                Color.clear.preference(
+                                    key: PromptTextFrameKey.self,
+                                    value: proxy.frame(in: .named(Self.scrollSpace))
+                                )
+                            }
+                        }
+                }
+                .coordinateSpace(name: Self.scrollSpace)
+                .frame(height: min(textHeight, Self.maxTextHeight))
+                .onPreferenceChange(PromptTextFrameKey.self) { frame in
+                    guard frame.height > 0 else { return }
+                    textHeight = frame.height
+                    if frame.maxY <= Self.maxTextHeight + 4 { hasSeenEnd = true }
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color.orange.opacity(0.12))
+            )
+
+            if !hasSeenEnd, overflows {
+                Label(loc("Scroll to the end to allow"), systemImage: "arrow.down")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(Color.orange)
+            }
+
+            HStack(spacing: 8) {
+                AgentsIslandButton(
+                    title: loc("Deny"),
+                    systemImage: "xmark",
+                    style: .destructive,
+                    expands: true
+                ) { onDecide(.deny) }
+                AgentsIslandButton(
+                    title: loc("Allow"),
+                    systemImage: "checkmark",
+                    style: .success,
+                    expands: true
+                ) { onDecide(.allow) }
+                .disabled(!hasSeenEnd)
+                .opacity(hasSeenEnd ? 1 : 0.4)
             }
         }
-        if trimmed.hasPrefix("/") {
-            return URL(fileURLWithPath: trimmed).lastPathComponent
-        }
-        return trimmed
+    }
+}
+
+private struct PromptTextFrameKey: PreferenceKey {
+    static let defaultValue: CGRect = .zero
+    static func reduce(value: inout CGRect, nextValue: () -> CGRect) {
+        let next = nextValue()
+        if next != .zero { value = next }
     }
 }
 

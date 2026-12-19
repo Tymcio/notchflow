@@ -143,6 +143,15 @@ final class NotchPanelController: ObservableObject {
         presentExpanded()
     }
 
+    /// Opens the Agents tab, where the waiting prompt sits on top with its whole command.
+    func showAgentPrompt() {
+        hoverDwellTask?.cancel()
+        hideTask?.cancel()
+        suppressAutoShow = false
+        appState.activeModule = .agents
+        presentExpanded()
+    }
+
     func hideFromUser() {
         suppressAutoShow = true
         dismissImmediately()
@@ -215,8 +224,8 @@ final class NotchPanelController: ObservableObject {
                 keepIdleVisibleIfNeeded()
                 return
             }
-            // During an agent prompt the wings show Allow / Deny, so a quick click there still
-            // works; resting on the island longer opens the Agents tab with the prompt on top.
+            // During an agent prompt a click on the wings opens it right away; resting on the
+            // island longer does the same.
             if hasAgentAttention {
                 scheduleExpandAfterHoverDwell(
                     milliseconds: NotchFlowConstants.agentPromptHoverExpandDwellMilliseconds,

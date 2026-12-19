@@ -9,9 +9,7 @@ struct IdleLiveActivityView: View {
     var onOpenNotification: () -> Void = {}
     var onReplyNotification: (String) -> Void = { _ in }
     var onDismissFinishedTimer: () -> Void = {}
-    var onAllowAgent: () -> Void = {}
-    var onDenyAgent: () -> Void = {}
-    var onJumpAgent: () -> Void = {}
+    var onOpenAgent: () -> Void = {}
     var supportsQuickReply: Bool = false
     var agentUsageHint: AgentUsageIdleHint?
 
@@ -22,9 +20,7 @@ struct IdleLiveActivityView: View {
                 activity: session,
                 accent: accent,
                 wingLayout: wingLayout,
-                onAllow: onAllowAgent,
-                onDeny: onDenyAgent,
-                onJump: onJumpAgent,
+                onOpen: onOpenAgent,
                 usageHint: agentUsageHint
             )
         case .timer(let timer):

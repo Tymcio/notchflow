@@ -159,6 +159,24 @@ ti = as_dict(d.get("tool_input")) or as_dict(d.get("toolArgs")) or as_dict(d.get
 summary = ""
 if isinstance(ti, dict):
     summary = ti.get("command") or ti.get("file_path") or ti.get("filePath") or ti.get("path") or ""
+
+def shown(value):
+    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+
+if nf_event == "permission" or ev_l == "permissionrequest":
+    # The user approves this in the notch, so show every argument, not only the command or
+    # path: MCP calls have neither, and an edit to a file matters as much as its name.
+    # A shell tool sends a description too; it is the claim of the agent, not the command.
+    lines = [shown(summary)] if summary else []
+    skipped = set() if str(tool).startswith("mcp__") else {"description", "timeout"}
+    for key, value in ti.items():
+        if value is None or (summary and value == summary) or (summary and key in skipped):
+            continue
+        text = shown(value)
+        if len(text) > 4000:
+            text = text[:4000] + "\u2026 (+%d characters not shown)" % (len(text) - 4000)
+        lines.append(key + ": " + text)
+    summary = "\n".join(lines)
 if not summary:
     summary = d.get("command") or d.get("prompt") or d.get("text") or ""
 if nf_event in ("notification", "attention", "error"):

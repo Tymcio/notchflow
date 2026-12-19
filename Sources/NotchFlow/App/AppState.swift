@@ -222,18 +222,15 @@ final class AppState {
         agentUsageMonitor.setEnabled(hasAgentsAddon && settings.agentUsagePollingEnabled)
     }
 
-    func allowActiveAgentPermission() {
-        guard let permission = agentSessionManager.sessions.compactMap(\.permission).first else { return }
-        agentSessionManager.decidePermission(id: permission.id, decision: .allow)
-    }
-
-    func denyActiveAgentPermission() {
-        guard let permission = agentSessionManager.sessions.compactMap(\.permission).first else { return }
-        agentSessionManager.decidePermission(id: permission.id, decision: .deny)
-    }
-
-    func jumpToActiveAgentSession() {
-        guard let session = agentSessionManager.sessions.first else { return }
+    /// Click on the agent wings: a prompt answered in NotchFlow opens in the island with its
+    /// whole command; anything else brings the agent's app forward.
+    func openActiveAgentSession() {
+        guard let activity = agentSessionManager.primaryActivity else { return }
+        if activity.needsAttention, activity.showsNotchApproval {
+            AppController.panelController?.showAgentPrompt()
+            return
+        }
+        guard let session = agentSessionManager.sessions.first(where: { $0.id == activity.id }) else { return }
         agentSessionManager.jump(to: session)
         activeModule = .agents
     }

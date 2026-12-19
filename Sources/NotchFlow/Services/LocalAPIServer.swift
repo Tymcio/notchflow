@@ -257,7 +257,7 @@ final class LocalAPIServer {
             }
             appState.agentSessionManager.ingestEvent(payload)
             appState.notifyAgentActivityChange()
-            // A waiting prompt shows in the idle wings with Allow / Deny. Opening the whole
+            // A waiting prompt pulses in the idle wings; a click opens it. Opening the whole
             // island here re-expanded it on every later event from the agent (Notification,
             // other tools' results) and it collapsed again each time, so the notch kept
             // opening and closing while Claude Code waited.

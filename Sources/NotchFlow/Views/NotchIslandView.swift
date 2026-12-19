@@ -98,9 +98,7 @@ struct NotchIslandView: View {
                 onOpenNotification: { appState.openHubNotificationApp() },
                 onReplyNotification: { text in appState.replyToHubNotification(text) },
                 onDismissFinishedTimer: { appState.focusTimerManager.reset() },
-                onAllowAgent: { appState.allowActiveAgentPermission() },
-                onDenyAgent: { appState.denyActiveAgentPermission() },
-                onJumpAgent: { appState.jumpToActiveAgentSession() },
+                onOpenAgent: { appState.openActiveAgentSession() },
                 supportsQuickReply: appState.notificationHub.supportsQuickReply,
                 agentUsageHint: {
                     _ = appState.agentUsageRevision

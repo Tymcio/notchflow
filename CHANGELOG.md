@@ -2,6 +2,15 @@
 
 All notable changes to NotchFlow are documented here. Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+- The Agents tab shows the whole command before you allow it. It used to shorten some commands to a file name, for example `/bin/rm -rf /Users/me/Documents` to `Documents`. A long command scrolls, and Allow turns on once you have reached its end
+- The island's wings no longer have Allow / Deny, because they cannot show the command. Click them to open the prompt
+- Prompts for MCP tools, file edits and other tools show all their arguments, not only the tool name or path. Very long arguments are cut with a note saying how much is missing
+- Invisible and text-direction characters in a command are written out, such as ⟨U+202E⟩, so it cannot pass for a different one
+
 ## [1.0.49] - 2026-11-10
 
 ### Changed

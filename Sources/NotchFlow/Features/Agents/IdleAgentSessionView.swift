@@ -1,17 +1,32 @@
 import AppKit
 import SwiftUI
 
+/// What the right wing offers for an agent session.
+enum IdleAgentControl: Equatable {
+    /// The prompt is answered in the island: open it there, with the whole command.
+    case review
+    /// The prompt is answered in the agent app.
+    case jump
+    case status
+
+    static func forSession(needsAttention: Bool, showsNotchApproval: Bool) -> IdleAgentControl {
+        guard needsAttention else { return .status }
+        return showsNotchApproval ? .review : .jump
+    }
+}
+
 struct IdleAgentSessionView: View {
     let activity: AgentSessionActivity
     let accent: Color
     let wingLayout: IdleWingLayout
-    var onAllow: (() -> Void)?
-    var onDeny: (() -> Void)?
-    var onJump: (() -> Void)?
+    /// Opens the prompt in the island, or the agent app when it keeps its own prompts.
+    var onOpen: (() -> Void)?
     var usageHint: AgentUsageIdleHint?
 
     private var needsAttention: Bool { activity.needsAttention }
-    private var showsNotchApproval: Bool { activity.showsNotchApproval }
+    private var control: IdleAgentControl {
+        .forSession(needsAttention: needsAttention, showsNotchApproval: activity.showsNotchApproval)
+    }
 
     var body: some View {
         IdleWingContainer(
@@ -46,45 +61,20 @@ struct IdleAgentSessionView: View {
                 .padding(.trailing, NotchFlowConstants.idleWingInnerOverlap)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
-                .onTapGesture { onJump?() }
+                .onTapGesture { onOpen?() }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(activity.agent.displayName)
                 .accessibilityAddTraits(.isButton)
             },
             trailing: {
                 Group {
-                    if needsAttention, showsNotchApproval {
-                        HStack(spacing: 4) {
-                            agentButton(
-                                systemImage: "xmark",
-                                label: loc("Deny"),
-                                fill: Color.red.opacity(0.9),
-                                foreground: .white,
-                                action: { onDeny?() }
-                            )
-                            agentButton(
-                                systemImage: "checkmark",
-                                label: loc("Allow"),
-                                fill: Color.green,
-                                foreground: .black.opacity(0.85),
-                                action: { onAllow?() }
-                            )
-                        }
-                        .padding(.trailing, 8)
-                    } else if needsAttention {
+                    if control == .review {
+                        // No Allow / Deny here: the wing has no room for the command, and
+                        // nobody should approve one they have not read.
+                        attentionButton(systemImage: "eye.fill", label: loc("Review command"))
+                    } else if control == .jump {
                         // Cursor-style: approve in the agent — offer an obvious jump control.
-                        Button {
-                            onJump?()
-                        } label: {
-                            Image(systemName: "arrow.up.forward.app")
-                                .font(.system(size: 11, weight: .bold))
-                                .foregroundStyle(Color.orange)
-                                .frame(width: 26, height: 26)
-                                .background(Circle().fill(Color.orange.opacity(0.18)))
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.trailing, 10)
-                        .accessibilityLabel(loc("Jump to agent"))
+                        attentionButton(systemImage: "arrow.up.forward.app", label: loc("Jump to agent"))
                     } else if let hint = usageHint {
                         remainingBadge(hint)
                             .padding(.trailing, 10)
@@ -96,7 +86,7 @@ struct IdleAgentSessionView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
-                .onTapGesture { onJump?() }
+                .onTapGesture { onOpen?() }
             }
         )
     }
@@ -121,23 +111,20 @@ struct IdleAgentSessionView: View {
             .accessibilityLabel(locFormat("%lld percent left", hint.remainingPercent))
     }
 
-    @ViewBuilder
-    private func agentButton(
-        systemImage: String,
-        label: String,
-        fill: Color,
-        foreground: Color,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
+    private func attentionButton(systemImage: String, label: String) -> some View {
+        Button {
+            onOpen?()
+        } label: {
             Image(systemName: systemImage)
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(foreground)
-                .frame(width: 24, height: 24)
-                .background(Circle().fill(fill))
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(Color.orange)
+                .frame(width: 26, height: 26)
+                .background(Circle().fill(Color.orange.opacity(0.18)))
         }
         .buttonStyle(.plain)
+        .padding(.trailing, 10)
         .accessibilityLabel(label)
+        .help(label)
     }
 }
 
@@ -163,7 +150,7 @@ enum IdleAgentMetrics {
     @MainActor
     static var preferredLeftWingWidth: CGFloat { 72 }
 
-    /// Right petal widens for Allow/Deny or the jump control.
+    /// Right petal widens for the review or jump control.
     @MainActor
     static func preferredRightWingWidth(needsAttention: Bool) -> CGFloat? {
         guard needsAttention else { return nil }
