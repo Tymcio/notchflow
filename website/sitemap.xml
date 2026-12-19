@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://notchflow.eu/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://notchflow.eu/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://notchflow.eu/pl/"/>
+  </url>
+  <url>
+    <loc>https://notchflow.eu/pl/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://notchflow.eu/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://notchflow.eu/pl/"/>
+  </url>
+  <url>
+    <loc>https://notchflow.eu/pricing/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://notchflow.eu/pricing/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://notchflow.eu/pl/pricing/"/>
+  </url>
+  <url>
+    <loc>https://notchflow.eu/pl/pricing/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://notchflow.eu/pricing/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://notchflow.eu/pl/pricing/"/>
+  </url>
+  <url>
+    <loc>https://notchflow.eu/security.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://notchflow.eu/security.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://notchflow.eu/pl/security.html"/>
+  </url>
+  <url>
+    <loc>https://notchflow.eu/pl/security.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://notchflow.eu/security.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://notchflow.eu/pl/security.html"/>
+  </url>
+  <url>
+    <loc>https://notchflow.eu/report-vulnerability.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://notchflow.eu/report-vulnerability.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://notchflow.eu/pl/report-vulnerability.html"/>
+  </url>
+  <url>
+    <loc>https://notchflow.eu/pl/report-vulnerability.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://notchflow.eu/report-vulnerability.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://notchflow.eu/pl/report-vulnerability.html"/>
+  </url>
+  <url>
+    <loc>https://notchflow.eu/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://notchflow.eu/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://notchflow.eu/pl/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://notchflow.eu/pl/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://notchflow.eu/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://notchflow.eu/pl/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://notchflow.eu/terms.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://notchflow.eu/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://notchflow.eu/pl/terms.html"/>
+  </url>
+  <url>
+    <loc>https://notchflow.eu/pl/terms.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://notchflow.eu/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://notchflow.eu/pl/terms.html"/>
+  </url>
+  <url>
+    <loc>https://notchflow.eu/compare/</loc>
+  </url>
+</urlset>

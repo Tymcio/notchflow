@@ -1,0 +1,7 @@
+# NotchFlow security contact (RFC 9116)
+Contact: mailto:hello@notchflow.eu
+Expires: 2027-11-30T23:00:00Z
+Preferred-Languages: pl, en
+Canonical: https://notchflow.eu/.well-known/security.txt
+Policy: https://notchflow.eu/report-vulnerability.html
+Policy: https://notchflow.eu/pl/report-vulnerability.html
