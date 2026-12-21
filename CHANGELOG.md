@@ -2,6 +2,12 @@
 
 All notable changes to NotchFlow are documented here. Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Planned
+
+- Sparkle 2.11 hardening: `sparkle:bundleIdentifier` in the update feed with `SURequireFeedBundleIdentifier`, and `SUAllowsPackageUpdates` turned off
+
 ## [1.0.51] - 2026-12-21
 
 ### Security
