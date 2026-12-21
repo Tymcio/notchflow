@@ -11,7 +11,7 @@ let package = Package(
         .executable(name: "NotchFlow", targets: ["NotchFlow"])
     ],
     dependencies: [
-        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.6.0")
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.11.0")
     ],
     targets: [
         .executableTarget(

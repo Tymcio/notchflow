@@ -30,7 +30,7 @@ GITHUB_OWNER="${GITHUB_OWNER:-Tymcio}"
 GITHUB_REPO="${GITHUB_REPO:-notchflow}"
 DMG_URL="${DMG_URL:-https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest/download/${APP_NAME}.dmg}"
 
-SPARKLE_TOOLS_VERSION="${SPARKLE_TOOLS_VERSION:-2.9.4}"
+SPARKLE_TOOLS_VERSION="${SPARKLE_TOOLS_VERSION:-2.11.0}"
 
 resolve_sign_update() {
   local candidates=(

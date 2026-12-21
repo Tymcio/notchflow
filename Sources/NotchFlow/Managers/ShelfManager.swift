@@ -184,8 +184,23 @@ final class ShelfManager {
         items.removeAll { $0.id == item.id }
         if item.kind == .dropped || item.url.pathExtension == "bookmark" {
             try? FileManager.default.removeItem(at: item.url)
+            removeDropFolderIfEmpty(containing: item.url)
         }
         persistIndex()
+    }
+
+    private static let dropFolderPrefix = "item-"
+
+    /// Removes the per-drop folder `linkOrCopy` made, once nothing is left in it.
+    private func removeDropFolderIfEmpty(containing fileURL: URL) {
+        let folder = fileURL.deletingLastPathComponent()
+        guard folder.lastPathComponent.hasPrefix(Self.dropFolderPrefix),
+              folder.deletingLastPathComponent().standardizedFileURL.path == shelfDirectory.standardizedFileURL.path,
+              let contents = try? FileManager.default.contentsOfDirectory(atPath: folder.path),
+              contents.isEmpty else {
+            return
+        }
+        try? FileManager.default.removeItem(at: folder)
     }
 
     func open(_ item: ShelfItem) {
@@ -271,6 +286,7 @@ final class ShelfManager {
                     try FileManager.default.removeItem(at: permanentURL)
                 }
                 try FileManager.default.moveItem(at: item.url, to: permanentURL)
+                removeDropFolderIfEmpty(containing: item.url)
                 fileURL = permanentURL
             } catch {
                 NotchFlowLog.storage.error("Failed to promote shelf item: \(error.localizedDescription, privacy: .public)")
@@ -384,18 +400,24 @@ final class ShelfManager {
         return nil
     }
 
+    /// Each drop gets a folder of its own, so the file keeps its name (for dragging it back
+    /// out) and a drop never replaces another drop's file. That file may be the last copy:
+    /// the original can be deleted after the drop, or the dropped file can be the shelf's own.
     private func linkOrCopy(url: URL) throws -> ShelfItem {
-        let destination = shelfDirectory.appendingPathComponent(url.lastPathComponent)
         let fileManager = FileManager.default
-
-        if fileManager.fileExists(atPath: destination.path) {
-            try fileManager.removeItem(at: destination)
-        }
+        let folder = shelfDirectory.appendingPathComponent("\(Self.dropFolderPrefix)\(UUID().uuidString)", isDirectory: true)
+        try fileManager.createDirectory(at: folder, withIntermediateDirectories: false)
+        let destination = folder.appendingPathComponent(url.lastPathComponent)
 
         do {
-            try fileManager.linkItem(at: url, to: destination)
+            do {
+                try fileManager.linkItem(at: url, to: destination)
+            } catch {
+                try fileManager.copyItem(at: url, to: destination)
+            }
         } catch {
-            try fileManager.copyItem(at: url, to: destination)
+            try? fileManager.removeItem(at: folder)
+            throw error
         }
 
         var isDirectory: ObjCBool = false
