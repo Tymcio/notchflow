@@ -2,6 +2,16 @@
 
 All notable changes to NotchFlow are documented here. Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.51] - 2026-12-21
+
+### Security
+
+- Sparkle, the updater inside NotchFlow, is now 2.11.0 instead of 2.9.4. That closes CVE-2026-115568, CVE-2026-137938, CVE-2026-137939 and GHSA-rw5q-p75w-q253
+
+### Fixed
+
+- Dropping a file on the shelf no longer deletes an earlier drop with the same name. Dropping a shelf file onto the shelf again no longer deletes it. Once the original was gone, the shelf held the only copy
+
 ## [1.0.50] - 2026-12-19
 
 ### Security
